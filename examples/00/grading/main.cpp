@@ -12,12 +12,6 @@
 #############################################################################
 */
 
-// Do not care about the lines enclosed by the directives #ifndef and #endif.
-#ifdef BUILD_PYTHON_MODULE
-    #include <pybind11/pybind11.h>
-    namespace py = pybind11;
-#endif
-
 
 #include <iostream>
 #include <sstream>  // needed for ostringstream
@@ -142,16 +136,6 @@ unsigned int total_grade(unsigned int n,      // Weekly exercise points
     // decimal values less than 0.5 are rounded downwards.
     return static_cast<unsigned int>(mean + 0.5);
 }
-
-
-// Do not care about the lines enclosed by the directives #ifndef and #endif.
-#ifdef BUILD_PYTHON_MODULE
-    PYBIND11_MODULE(arvosanalib, m, py::mod_gil_not_used()) {
-        m.doc() = "Työkalut kurssiarvosanan koostaminen osasuorituksista.";
-
-        m.def("laske_kokonaisarvosana", &calculate_total_grade, "Lasketaan kokonaisarvosana osasuorituksista.");
-    }
-#endif
 
 
 // Main function.
