@@ -14,6 +14,7 @@ int main()
     cin >> age;
 
     cout << "Pleased to meet you, " << name << "!" << endl;
+    cout << "In your next birthday you'll be "<<age+1<<" years old!"<<end;
 
     return EXIT_SUCCESS;
 }
