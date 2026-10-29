@@ -5,8 +5,12 @@ using namespace std;
 int main()
 {
     cout << "How many numbers would you like to have? ";
+    int count =0;
+    cin>>count
 
-    // Write your code here
+    for (int i=1; i <=count; i++)
+
+
 
     return EXIT_SUCCESS;
 }
