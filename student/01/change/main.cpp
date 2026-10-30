@@ -31,16 +31,16 @@ int main()
     int ones = change % 2;
 
     if (tens > 0){
-        cout << tens << "ten-euro notes"<< endl;
+        cout << tens << " ten-euro notes"<< endl;
     }
     if (fives >0){
-        cout << fives << "five-euro notes" << endl;
+        cout << fives << " five-euro notes" << endl;
     }
     if (twos >0){
         cout << twos << " two-euro coins" << endl;
     }
     if  (ones >0){
-        cout<< ones<< " one euro coins" << endl;
+        cout<< ones<< " one-euro coins" << endl;
     }
     return 0;
 }
