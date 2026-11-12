@@ -85,6 +85,7 @@ int main()
                                              "D", "d", "Q", "q"};
 
     // TODO: Implement the datastructure here
+    Network network;
 
     while(true)
     {
@@ -116,12 +117,13 @@ int main()
             string id2 = parts.at(2);
 
             // TODO: Implement the command here!
+            network[id1].push_back(id2);
 
         }
         // Other valid commands are not reasonable for an empty datastructure
     // TODO: complete the condition below
         else if(valid_commands.find(command) != valid_commands.end()
-                /* and your datastructure is empty */)
+                and network.empty())
         {
             continue;
         }
@@ -135,6 +137,7 @@ int main()
             string id = parts.at(1);
 
             // TODO: Call the command function here!
+            print_network(network, id);
 
         }
         else if(command == "C" or command == "c")
@@ -147,6 +150,7 @@ int main()
             string id = parts.at(1);
 
             // TODO: Call the command function here!
+            cout << count_network(network, id) << endl;
 
         }
         else if(command == "D" or command == "d")
@@ -159,6 +163,7 @@ int main()
             string id = parts.at(1);
 
             // TODO: Call the command function here!
+            cout << depth_network(network, id) << endl;
 
         }
         else
