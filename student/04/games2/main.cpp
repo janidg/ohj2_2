@@ -38,8 +38,19 @@ using namespace std;
 using Players = map<string, int>;
 // game -> players of the game
 using GameData = map<string, Players>;
+// score -> players having the score (in alphabetical order)
+using ScoreGroups = map<int, vector<string>>;
 
+const string PROMPT = "games> ";
+const string INVALID_INPUT = "Error: Invalid input.";
+const string GAME_NOT_FOUND = "Error: Game could not be found.";
 const vector<string>::size_type FIELDS_IN_LINE = 3;
+
+// Commands and the minimum number of parameters they require
+const map<string, vector<string>::size_type> REQUIRED_PARAMETERS = {
+    {"QUIT", 0}, {"ALL_GAMES", 0}, {"GAME", 1}, {"ALL_PLAYERS", 0},
+    {"PLAYER", 1}, {"CHAMPION", 1}, {"ADD", 3}
+};
 
 // Casual split func, if delim char is between "'s, ignores it.
 vector<string> split( const string& str, char delim = ';' )
@@ -132,6 +143,119 @@ bool read_input_file(GameData& games)
     return true;
 }
 
+// Returns the given text in upper-case letters.
+string to_upper(string text)
+{
+    for ( char& current_char : text )
+    {
+        current_char = static_cast<char>(toupper(current_char));
+    }
+    return text;
+}
+
+// Prints the given names in the same line separated by a comma.
+void print_names(const vector<string>& names)
+{
+    for ( vector<string>::size_type i = 0; i < names.size(); ++i )
+    {
+        if ( i > 0 )
+        {
+            cout << ", ";
+        }
+        cout << names.at(i);
+    }
+    cout << endl;
+}
+
+// Groups the given players by their scores. In the returned map, scores
+// are in ascending order and the players of each score are in
+// alphabetical order.
+ScoreGroups group_by_score(const Players& players)
+{
+    ScoreGroups groups;
+    for ( const auto& player_and_score : players )
+    {
+        groups[player_and_score.second].push_back(player_and_score.first);
+    }
+    return groups;
+}
+
+// Prints all games in alphabetical order.
+void print_all_games(const GameData& games)
+{
+    cout << "All games in alphabetical order:" << endl;
+    for ( const auto& game : games )
+    {
+        cout << game.first << endl;
+    }
+}
+
+// Prints the scores and players of the given game in ascending order
+// of scores. Prints an error message, if the game cannot be found.
+void print_game(const GameData& games, const string& game)
+{
+    if ( games.find(game) == games.end() )
+    {
+        cout << GAME_NOT_FOUND << endl;
+        return;
+    }
+    cout << "Game " << game << " has these scores and players, "
+         << "listed in ascending order:" << endl;
+    for ( const auto& score_and_names : group_by_score(games.at(game)) )
+    {
+        cout << score_and_names.first << " : ";
+        print_names(score_and_names.second);
+    }
+}
+
+// Executes the given command with the given parameters.
+// The command must be valid and have enough parameters.
+void execute_command(GameData& games, const string& command,
+                     const vector<string>& parameters)
+{
+    if ( command == "ALL_GAMES" )
+    {
+        print_all_games(games);
+    }
+    else if ( command == "GAME" )
+    {
+        print_game(games, parameters.at(0));
+    }
+}
+
+// Reads commands from the user and executes them until the user gives
+// the command QUIT or the input ends.
+void run_user_interface(GameData& games)
+{
+    string line = "";
+    cout << PROMPT;
+    while ( getline(cin, line) )
+    {
+        vector<string> parts = split(line, ' ');
+        string command = "";
+        if ( not parts.empty() )
+        {
+            command = to_upper(parts.at(0));
+            parts.erase(parts.begin());
+        }
+
+        if ( command == "QUIT" )
+        {
+            return;
+        }
+        if ( REQUIRED_PARAMETERS.find(command) == REQUIRED_PARAMETERS.end()
+             or parts.size() < REQUIRED_PARAMETERS.at(command) )
+        {
+            cout << INVALID_INPUT << endl;
+        }
+        else
+        {
+            execute_command(games, command, parts);
+        }
+        cout << PROMPT;
+    }
+}
+
 int main()
 {
     GameData games;
@@ -139,5 +263,6 @@ int main()
     {
         return EXIT_FAILURE;
     }
+    run_user_interface(games);
     return EXIT_SUCCESS;
 }
