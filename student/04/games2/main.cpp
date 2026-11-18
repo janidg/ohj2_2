@@ -30,6 +30,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <set>
 #include <cctype>
 
 using namespace std;
@@ -44,6 +45,7 @@ using ScoreGroups = map<int, vector<string>>;
 const string PROMPT = "games> ";
 const string INVALID_INPUT = "Error: Invalid input.";
 const string GAME_NOT_FOUND = "Error: Game could not be found.";
+const string PLAYER_NOT_FOUND = "Error: Player could not be found.";
 const vector<string>::size_type FIELDS_IN_LINE = 3;
 
 // Commands and the minimum number of parameters they require
@@ -208,6 +210,84 @@ void print_game(const GameData& games, const string& game)
     }
 }
 
+// Prints all players of all games in alphabetical order.
+void print_all_players(const GameData& games)
+{
+    // A set removes duplicates of players playing several games
+    set<string> all_players;
+    for ( const auto& game : games )
+    {
+        for ( const auto& player_and_score : game.second )
+        {
+            all_players.insert(player_and_score.first);
+        }
+    }
+    cout << "All players in alphabetical order:" << endl;
+    for ( const string& player : all_players )
+    {
+        cout << player << endl;
+    }
+}
+
+// Prints the games of the given player in alphabetical order.
+// Prints an error message, if the player cannot be found.
+void print_player(const GameData& games, const string& player)
+{
+    vector<string> players_games;
+    for ( const auto& game : games )
+    {
+        if ( game.second.find(player) != game.second.end() )
+        {
+            players_games.push_back(game.first);
+        }
+    }
+    if ( players_games.empty() )
+    {
+        cout << PLAYER_NOT_FOUND << endl;
+        return;
+    }
+    cout << "Player " << player << " playes the following games:" << endl;
+    for ( const string& game : players_games )
+    {
+        cout << game << endl;
+    }
+}
+
+// Prints the best player(s) of the given game in alphabetical order.
+// Prints an error message, if the game cannot be found.
+void print_champion(const GameData& games, const string& game)
+{
+    if ( games.find(game) == games.end() or games.at(game).empty() )
+    {
+        cout << GAME_NOT_FOUND << endl;
+        return;
+    }
+    // The last element of the groups has the highest score
+    ScoreGroups groups = group_by_score(games.at(game));
+    cout << "Best " << game << " player(s): ";
+    print_names(groups.rbegin()->second);
+}
+
+// Adds a player with a score to a game based on the given parameters
+// (game, player, score). Prints an error message, if the score is not
+// a number.
+void add_command(GameData& games, const vector<string>& parameters)
+{
+    const string& game = parameters.at(0);
+    const string& player = parameters.at(1);
+    if ( not is_number(parameters.at(2)) )
+    {
+        cout << INVALID_INPUT << endl;
+        return;
+    }
+    if ( games.find(game) == games.end() )
+    {
+        cout << "Game was added." << endl;
+    }
+    add_player(games, game, player, stoi(parameters.at(2)));
+    cout << "Player was added." << endl;
+}
+
 // Executes the given command with the given parameters.
 // The command must be valid and have enough parameters.
 void execute_command(GameData& games, const string& command,
@@ -220,6 +300,22 @@ void execute_command(GameData& games, const string& command,
     else if ( command == "GAME" )
     {
         print_game(games, parameters.at(0));
+    }
+    else if ( command == "ALL_PLAYERS" )
+    {
+        print_all_players(games);
+    }
+    else if ( command == "PLAYER" )
+    {
+        print_player(games, parameters.at(0));
+    }
+    else if ( command == "CHAMPION" )
+    {
+        print_champion(games, parameters.at(0));
+    }
+    else if ( command == "ADD" )
+    {
+        add_command(games, parameters);
     }
 }
 
@@ -266,3 +362,4 @@ int main()
     run_user_interface(games);
     return EXIT_SUCCESS;
 }
+
