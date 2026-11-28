@@ -28,7 +28,7 @@ int main()
             cin >> cycle;
             // Ensuring that the cycle is not too small
             if(cycle < 1) {
-                cout << "Too small value, using 1 instead" << endl;
+                cout << "Not a positive number, using 1 instead" << endl;
                 cycle = 1;
             }
             q.reset_cycle(cycle);
