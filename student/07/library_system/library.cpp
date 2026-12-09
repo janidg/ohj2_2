@@ -104,7 +104,13 @@ void Library::advance_date(Params params, ostream &output)
 
 void Library::loaned_books(Params, ostream &output)
 {
-
+    if ( loans_.empty() ){
+        return;
+    }
+    output << LOAN_INFO << endl;
+    for ( const auto& loan : loans_ ){
+        loan->print_info(output, true);
+    }
 }
 
 void Library::loans_by(Params params, ostream &output)
