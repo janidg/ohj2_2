@@ -1,3 +1,47 @@
+/* Library system
+ *
+ * Program description:
+ * The program reads the books and the borrowers of a library from two input
+ * files: a book has a title, authors, a description and genres, and a
+ * borrower has a name, an email address and an address.
+ *
+ * Running the program:
+ * The data read from the files is stored in the data structures of class
+ * Library. After this, the user can list books and borrowers, set and
+ * advance the date, and loan, renew and return books with commands. The
+ * commands take a varying number of parameters, and the program checks
+ * both the number and the validity of the parameters.
+ *
+ * Author 1 information:
+ * Name: Jan-Mikael Stjernberg
+ * Student number: 153115787
+ * Username: vqk253
+ * Email: jan-mikael.stjernberg@tuni.fi
+ *
+ * Author 2 information:
+ * Name: Antti Savolainen
+ * Student number: 153004089
+ * Username: hct657
+ * Email: antti.savolainen@tuni.fi
+ *
+ * Data structures and the implementation of class Library:
+ * Books and borrowers are stored in maps (title or name -> shared_ptr), so
+ * they are found by name and listed in alphabetical order. Authors are
+ * stored in their own map, so that an author of several books is
+ * represented by only one Person object. Loans are stored in a vector of
+ * shared_ptr<Loan>, because the command LOANED prints the loans in the
+ * order they were made.
+ *
+ * Justification of implementation choices:
+ * A loan points to the same Book and Person objects that the library
+ * stores, so no data is copied. Printing and renewing a loan are methods
+ * of class Loan, because they handle the data of the loan. All dynamic
+ * memory is handled with shared_ptr, so new and delete are not needed.
+ *
+ * Additional notes:
+ * - AI tools used: Claude Opus 5.5.
+ */
+
 #include "utils.hh"
 #include "cli.hh"
 #include "library.hh"
