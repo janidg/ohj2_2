@@ -6,11 +6,11 @@
  * borrower has a name, an email address and an address.
  *
  * Running the program:
- * The data read from the files is stored in the data structures of class
+ * The data read from the files is stored in the data strutures of class
  * Library. After this, the user can list books and borrowers, set and
  * advance the date, and loan, renew and return books with commands. The
  * commands take a varying number of parameters, and the program checks
- * both the number and the validity of the parameters.
+ * both the number and the valdity of the parameters.
  *
  * Author 1 information:
  * Name: Jan-Mikael Stjernberg
@@ -26,7 +26,7 @@
  *
  * Data structures and the implementation of class Library:
  * Books and borrowers are stored in maps (title or name -> shared_ptr), so
- * they are found by name and listed in alphabetical order. Authors are
+ * they are found by name and listed in alhpabetical order. Authors are
  * stored in their own map, so that an author of several books is
  * represented by only one Person object. Loans are stored in a vector of
  * shared_ptr<Loan>, because the command LOANED prints the loans in the
@@ -39,7 +39,8 @@
  * memory is handled with shared_ptr, so new and delete are not needed.
  *
  * Additional notes:
- * - AI tools used: Claude Opus 5.5.
+ * - AI tools used: Claude Opus 5.5. AI has been used to help with the data structure,
+ *      finding mistakes/proofreading and that the code works as intended.
  */
 
 #include "utils.hh"
