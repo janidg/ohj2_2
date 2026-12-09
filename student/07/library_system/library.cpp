@@ -17,7 +17,8 @@ const string SEPARATOR_LINE = "--------------------------------------------"s;
 
 Library::Library():
     books_({}),
-    accounts_({})
+    accounts_({}),
+    loans_({})
 {
 }
 
@@ -113,9 +114,20 @@ void Library::loans_by(Params params, ostream &output)
 
 void Library::loan(Params params, ostream &output)
 {
-
+    shared_ptr<Book> book = find_book(params.at(0), output);
+    if ( book == nullptr ){
+        return;
+    }
+    shared_ptr<Person> borrower = find_account(params.at(1), output);
+    if ( borrower == nullptr ){
+        return;
+    }
+    if ( is_loaned(book) ){
+        output << ALREADY_LOANED_ERROR << endl;
+        return;
+    }
+    loans_.push_back(make_shared<Loan>(book, borrower));
 }
-
 void Library::renew_loan(Params params, ostream &output)
 {
 
@@ -127,3 +139,53 @@ void Library::return_loan(Params params, ostream &output)
 }
 
 
+shared_ptr<Book> Library::find_book(const string &title,
+                                    ostream &output) const
+{
+    map<string, shared_ptr<Book>>::const_iterator book_iter =
+            books_.find(title);
+    if ( book_iter == books_.end() ){
+        output << CANT_FIND_BOOK_ERROR << endl;
+        return nullptr;
+    }
+    return book_iter->second;
+}
+
+shared_ptr<Person> Library::find_account(const string &name,
+                                         ostream &output) const
+{
+    map<string, shared_ptr<Person>>::const_iterator account_iter =
+            accounts_.find(name);
+    if ( account_iter == accounts_.end() ){
+        output << CANT_FIND_ACCOUNT_ERROR << endl;
+        return nullptr;
+    }
+    return account_iter->second;
+}
+
+bool Library::is_loaned(const shared_ptr<Book> &book) const
+{
+    for ( const auto& loan : loans_ ){
+        if ( loan->is_loan_of(book) ){
+            return true;
+        }
+    }
+    return false;
+}
+
+vector<shared_ptr<Loan>>::iterator Library::find_loan(const string &title,
+                                                      ostream &output)
+{
+    shared_ptr<Book> book = find_book(title, output);
+    if ( book == nullptr ){
+        return loans_.end();
+    }
+    for ( vector<shared_ptr<Loan>>::iterator loan_iter = loans_.begin();
+          loan_iter != loans_.end(); ++loan_iter ){
+        if ( (*loan_iter)->is_loan_of(book) ){
+            return loan_iter;
+        }
+    }
+    output << LOAN_NOT_FOUND_ERROR << endl;
+    return loans_.end();
+}

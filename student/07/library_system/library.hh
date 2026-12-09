@@ -161,9 +161,25 @@ private:
     // All accounts of borrowers.
     map<string, shared_ptr<Person>> accounts_;
 
-    // TODO: a data structure for loans
+    // All the current loans, in the order they were made
+        vector<shared_ptr<Loan>> loans_;
 
-    // TODO: add private methods if needed
+        // Finds a book by its title. If there's no such book, prints an
+        // error message and retruns nullptr.
+        shared_ptr<Book> find_book(const string& title, ostream& output) const;
+
+        // Same as find_book but for borrowers. Prints an error and returns
+        // nullptr if the account doesn't exsist.
+        shared_ptr<Person> find_account(const string& name,
+                                        ostream& output) const;
+
+        // True if the book is currently loaned to someone
+        bool is_loaned(const shared_ptr<Book>& book) const;
+
+        // Finds the loan of the book with the given title. If the book or
+        // it's loan can't be found, prints an error and returns loans_.end()
+        vector<shared_ptr<Loan>>::iterator find_loan(const string& title,
+                                                     ostream& output);
 };
 
 #endif // LIBRARY_HH
