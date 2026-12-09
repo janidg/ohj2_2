@@ -8,10 +8,12 @@ const string DUPLICATE_PERSON_ERROR = "Error: People should have unique names."s
 const string CANT_FIND_BOOK_ERROR = "Error: Can't find book with given title."s;
 const string CANT_FIND_ACCOUNT_ERROR = "Error: Can't find account with given name."s;
 const string ALREADY_LOANED_ERROR = "Error: Book is already loaned."s;
+const string OUT_OF_RENEWALS_ERROR = "Error: Loan is out of renewals."s;
 const string LOAN_NOT_FOUND_ERROR = "Error: Loan can't be found from the system."s;
 
 // And additional prints.
 const string RETURN_SUCCESSFUL = "Return was completed successfully."s;
+const string RENEWAL_SUCCESSFUL = "Renewal was successful. New due date: "s;
 const string LOAN_INFO = "Book title : Borrower : Due date : Is late"s;
 const string SEPARATOR_LINE = "--------------------------------------------"s;
 
@@ -144,7 +146,18 @@ void Library::loan(Params params, ostream &output)
 }
 void Library::renew_loan(Params params, ostream &output)
 {
-
+    vector<shared_ptr<Loan>>::iterator loan_iter = find_loan(params.at(0),
+                                                             output);
+    if ( loan_iter == loans_.end() ){
+        return;
+    }
+    if ( not (*loan_iter)->renew() ){
+        output << OUT_OF_RENEWALS_ERROR << endl;
+        return;
+    }
+    output << RENEWAL_SUCCESSFUL;
+    (*loan_iter)->print_due_date(output);
+    output << endl;
 }
 
 void Library::return_loan(Params params, ostream &output)
