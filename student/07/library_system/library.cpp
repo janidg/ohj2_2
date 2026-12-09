@@ -162,7 +162,13 @@ void Library::renew_loan(Params params, ostream &output)
 
 void Library::return_loan(Params params, ostream &output)
 {
-
+    vector<shared_ptr<Loan>>::iterator loan_iter = find_loan(params.at(0),
+                                                             output);
+    if ( loan_iter == loans_.end() ){
+        return;
+    }
+    loans_.erase(loan_iter);
+    output << RETURN_SUCCESSFUL << endl;
 }
 
 
