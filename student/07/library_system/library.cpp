@@ -115,7 +115,15 @@ void Library::loaned_books(Params, ostream &output)
 
 void Library::loans_by(Params params, ostream &output)
 {
-
+    shared_ptr<Person> borrower = find_account(params.at(0), output);
+    if ( borrower == nullptr ){
+        return;
+    }
+    for ( const auto& loan : loans_ ){
+        if ( loan->is_loaned_by(borrower) ){
+            loan->print_info(output, false);
+        }
+    }
 }
 
 void Library::loan(Params params, ostream &output)
